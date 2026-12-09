@@ -5,7 +5,8 @@ services:
       dockerfile: Dockerfile
       target: prod
     image: real_estate_django_web
-    command: uwsgi --ini /app/uwsgi.ini --py-autoreload=1 --enable-threads
+    # No autoreload in production: run `docker compose restart web` after pulling new code.
+    command: uwsgi --ini /app/uwsgi.ini
     volumes:
       - .:/app
     expose:
@@ -13,8 +14,9 @@ services:
     env_file:
       - .env
     depends_on:
-      - db
-    restart: "always"
+      db:
+        condition: service_healthy
+    restart: always
 
   db:
     image: postgres:16-alpine
@@ -24,6 +26,12 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: always
 
   nginx:
     image: nginx:1.27-alpine
@@ -35,6 +43,7 @@ services:
       - ./media:/app/media:ro
     depends_on:
       - web
+    restart: always
 
 volumes:
   postgres_data:

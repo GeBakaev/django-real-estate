@@ -79,8 +79,11 @@ Photos in the screenshots and under `static/images/` are from Unsplash; see
 If you already have photos from before the resized versions existed, generate them once:
 
 ```bash
-docker compose exec web python manage.py make_thumbnails
+docker compose exec -u app web python manage.py make_thumbnails
 ```
+
+Run commands that write files as `-u app`, the same user that serves the site, so the files they
+create stay editable by it.
 
 ## Local development without Docker
 
@@ -162,6 +165,11 @@ scripts/tailwind  stylesheet build script
   `./staticfiles` with a 30-day cache and hashed names.
 - Migrations and `collectstatic` run automatically on container start. Check the logs of the
   `web` container if the site does not come up.
+- uWSGI does not reload on code changes. After `git pull`, run `docker compose restart web`
+  (or `docker compose up -d --build web` when `requirements.txt` changed).
+- The site runs as an unprivileged `app` user (uid 1000). On start, the container gives it
+  ownership of `./media` and `./staticfiles` so it can save uploads. To use another uid, build
+  with `docker compose build --build-arg APP_UID=<uid> web`.
 - `python manage.py check --deploy` reports anything still off in the settings.
 
 ## License
