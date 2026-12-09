@@ -32,6 +32,11 @@ done
 
 python manage.py migrate --no-input
 python manage.py collectstatic --no-input
+
+# uWSGI serves requests as the unprivileged "app" user (uwsgi.ini), which must be able to write
+# uploads. Only files it doesn't already own are changed, so restarts stay fast.
+mkdir -p /app/media /app/staticfiles
+find /app/media /app/staticfiles ! -user app -exec chown app:app {} +
 python manage.py ensure_superuser
 
 exec "$@"
