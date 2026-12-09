@@ -2,7 +2,7 @@
 Django settings for the real_estate project.
 
 Configuration comes from environment variables (see .sample.env).
-Reference: https://docs.djangoproject.com/en/5.2/ref/settings/
+Reference: https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
@@ -96,7 +96,7 @@ WSGI_APPLICATION = "real_estate.wsgi.application"
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
     "default": {
@@ -113,7 +113,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 
 # Password validation
-# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
+# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -139,7 +139,7 @@ LOGGING = {
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/5.2/topics/i18n/
+# https://docs.djangoproject.com/en/6.1/topics/i18n/
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
@@ -148,7 +148,7 @@ USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
+# https://docs.djangoproject.com/en/6.1/howto/static-files/
 # Source assets live in ./static; `collectstatic` gathers everything into ./staticfiles.
 # The stylesheet is compiled from tailwind/site.css with `scripts/tailwind`.
 

@@ -9,3 +9,20 @@ updates:
     directory: /
     schedule:
       interval: monthly
+  # Base images in the Dockerfile (python) and docker-compose.yaml (postgres, nginx).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      # Python minor versions move together with CI's python-version; upgrade those by hand.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor"]
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      # A Postgres major upgrade needs a dump and restore of the data volume.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

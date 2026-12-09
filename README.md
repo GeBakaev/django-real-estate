@@ -6,7 +6,7 @@ A property-listing website for a small real estate agency. Visitors browse, sear
 listings, look through photo galleries and maps, and send inquiries. The agent manages
 listings, photos and all site text from the Django admin, without touching code.
 
-Built with Django 5.2, Tailwind CSS 4 and htmx. Runs with Docker Compose (uWSGI, nginx,
+Built with Django 6.1, Tailwind CSS 4 and htmx. Runs with Docker Compose (uWSGI, nginx,
 PostgreSQL) or on its own with SQLite for development.
 
 ![Home page](docs/screenshots/home.jpg)
