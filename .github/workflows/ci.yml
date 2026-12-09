@@ -14,7 +14,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install ruff
+      # Same ruff as requirements-dev.txt, so a new release can't break CI on its own.
+      - run: pip install "$(grep '^ruff==' requirements-dev.txt)"
       - run: ruff check .
       - run: ruff format --check .
 
@@ -27,8 +28,27 @@ jobs:
       - run: git diff --exit-code -- static/css/site.css
 
   test:
-    name: Django checks and tests
+    name: Django checks and tests (${{ matrix.database }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # SQLite is what local development uses; Postgres 16 is what production runs.
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: ${{ matrix.database == 'postgres' && 'postgres:16-alpine' || '' }}
+        env:
+          POSTGRES_DB: real_estate
+          POSTGRES_USER: real_estate
+          POSTGRES_PASSWORD: ci-only-not-secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       SECRET_KEY: ci-only-not-secret
       DEBUG: "0"
@@ -39,6 +59,17 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements-dev.txt
+      # Settings fall back to SQLite only when these are unset, so set them on the Postgres run alone.
+      - if: matrix.database == 'postgres'
+        run: |
+          {
+            echo "SQL_ENGINE=django.db.backends.postgresql"
+            echo "POSTGRES_DB=real_estate"
+            echo "POSTGRES_USER=real_estate"
+            echo "POSTGRES_PASSWORD=ci-only-not-secret"
+            echo "POSTGRES_HOST=localhost"
+            echo "POSTGRES_PORT=5432"
+          } >> "$GITHUB_ENV"
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test --verbosity 2
